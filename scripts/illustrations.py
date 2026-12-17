@@ -589,6 +589,125 @@ def journal():
     return s.render()
 
 
+def body_outline(cx, top, h):
+    """A front-facing human outline for digital-twin drawings: head, torso, arms and legs."""
+    u = h / 100
+    x = lambda v: f(cx + v * u)
+    y = lambda v: f(top + v * u)
+    head = f'<circle cx="{f(cx)}" cy="{y(7)}" r="{f(7 * u)}"/>'
+    body = (
+        f'<path d="M{x(-4)} {y(14)}H{x(4)}V{y(17)}C{x(12)} {y(17)} {x(17)} {y(19)} {x(18)} {y(24)}'
+        f'L{x(22)} {y(52)}C{x(22.5)} {y(55)} {x(18.5)} {y(55.5)} {x(18)} {y(52.5)}L{x(14)} {y(31)}'
+        f'L{x(13)} {y(52)}L{x(12)} {y(96)}C{x(12)} {y(99)} {x(5)} {y(99)} {x(5)} {y(96)}L{x(1.5)} {y(58)}H{x(-1.5)}'
+        f'L{x(-5)} {y(96)}C{x(-5)} {y(99)} {x(-12)} {y(99)} {x(-12)} {y(96)}L{x(-13)} {y(52)}L{x(-14)} {y(31)}'
+        f'L{x(-18)} {y(52.5)}C{x(-18.5)} {y(55.5)} {x(-22.5)} {y(55)} {x(-22)} {y(52)}L{x(-18)} {y(24)}'
+        f'C{x(-17)} {y(19)} {x(-12)} {y(17)} {x(-4)} {y(17)}Z"/>'
+    )
+    return head + body
+
+
+def panel(svg, x, y, w, h):
+    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="{NAVY}" fill-opacity="0.7" stroke="{MIST}" stroke-opacity="0.4" stroke-width="3"/>')
+
+
+def physiotwin():
+    """A digital twin of the whole body, scanned, with physiological and body
+    composition readouts and clinical assessment equipment around it."""
+    s = Svg('ptw', glow=(600, 400, TEAL))
+    cid = s.id('clip')
+    s.defs.append(f'<clipPath id="{cid}">{body_outline(600, 110, 600)}</clipPath>')
+    # The twin: a soft fill, horizontal scan lines and an outline.
+    s.add(f'<g fill="{TEAL}" fill-opacity="0.1">{body_outline(600, 110, 600)}</g>')
+    lines = ''.join(f'<path d="M440 {yy}H760" stroke="{TEAL_L}" stroke-opacity="0.22" stroke-width="2"/>' for yy in range(118, 712, 14))
+    s.add(f'<g clip-path="url(#{cid})">{lines}<rect class="il-ptw-scan" x="440" y="110" width="320" height="26" fill="{TEAL_L}" fill-opacity="0.45"/></g>')
+    s.add(f'<g fill="none" stroke="{MIST}" stroke-opacity="0.85" stroke-width="4" stroke-linejoin="round">{body_outline(600, 110, 600)}</g>')
+    # Measurement points on the body.
+    marks = [(612, 262, AMBER), (488, 400, TEAL_L), (566, 480, VIOLET_L), (636, 560, TEAL_L)]
+    for k, (mx, my, c) in enumerate(marks):
+        s.add(f'<circle class="il-ptw-pt il-ptw-d{k}" cx="{mx}" cy="{my}" r="9" fill="{c}"/><circle cx="{mx}" cy="{my}" r="17" fill="none" stroke="{c}" stroke-opacity="0.5" stroke-width="2"/>')
+    # Body composition ring (top left).
+    panel(s, 90, 120, 260, 210)
+    for start, length, c in [(0, 44, TEAL), (46, 30, VIOLET_L), (78, 20, AMBER)]:
+        s.add(f'<circle cx="220" cy="225" r="62" fill="none" stroke="{c}" stroke-width="18" pathLength="100" stroke-dasharray="{length} 100" stroke-dashoffset="{-start}" transform="rotate(-90 220 225)"/>')
+    s.add(f'<circle cx="220" cy="225" r="34" fill="{MIST}" fill-opacity="0.08"/>')
+    # Handgrip dynamometer (bottom left).
+    panel(s, 90, 470, 260, 210)
+    s.add(f'<circle cx="182" cy="560" r="46" fill="none" stroke="{MIST}" stroke-opacity="0.75" stroke-width="5"/>')
+    s.add(f'<path class="il-ptw-needle" d="M182 560L210 530" stroke="{AMBER}" stroke-width="5" stroke-linecap="round"/>')
+    s.add(f'<path d="M150 600V640C150 652 160 656 172 656H196C208 656 214 650 214 640V600" fill="none" stroke="{MIST}" stroke-opacity="0.75" stroke-width="5" stroke-linecap="round"/>')
+    s.add(f'<path d="M262 520C300 540 300 640 262 660" fill="none" stroke="{TEAL_L}" stroke-width="10" stroke-linecap="round"/>')
+    s.add(f'<path d="M244 530V650" stroke="{MIST}" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/>')
+    # Heart rhythm trace (top right).
+    panel(s, 850, 120, 260, 210)
+    s.add(f'<path class="il-ptw-ecg" d="M876 240H930L946 206L966 282L984 222L996 240H1084" fill="none" stroke="{TEAL}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>')
+    for k in range(3):
+        s.add(f'<rect x="{876 + k * 72}" y="170" width="{[48, 36, 56][k]}" height="10" rx="5" fill="{MIST}" fill-opacity="0.3"/>')
+    # Chair-rise test (bottom right): a chair, a rising arrow and a performance bar.
+    panel(s, 850, 470, 260, 210)
+    s.add(f'<path d="M906 508C900 540 900 570 904 594L906 640M904 594H986M986 594V640M914 600V640" fill="none" stroke="{MIST}" stroke-opacity="0.75" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
+    s.add(f'<rect x="904" y="580" width="84" height="14" rx="7" fill="{MIST}" fill-opacity="0.35"/>')
+    s.add(f'<path d="M1030 640V540M1030 540l-16 20M1030 540l16 20" fill="none" stroke="{VIOLET_L}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+    s.add(f'<rect x="880" y="656" width="200" height="8" rx="4" fill="{MIST}" fill-opacity="0.15"/><rect x="880" y="656" width="132" height="8" rx="4" fill="{TEAL}"/>')
+    # Leader lines from the body to each readout.
+    for (x1, y1), (x2, y2) in [((488, 400), (350, 290)), ((566, 480), (350, 560)), ((612, 262), (850, 230)), ((636, 560), (850, 580))]:
+        s.add(f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{MIST}" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 8"/>')
+    s.anim('il-ptw-scan', 'animation:il-ptw-move 7s ease-in-out infinite')
+    s.css.append('@keyframes il-ptw-move{0%,100%{transform:translateY(0)}50%{transform:translateY(560px)}}')
+    s.anim('il-ptw-ecg', 'animation:il-ptw-draw 5s ease-in-out infinite')
+    s.css.append('@keyframes il-ptw-draw{0%,10%{stroke-dashoffset:1}50%,100%{stroke-dashoffset:0}}')
+    s.anim('il-ptw-pt', 'animation:il-ptw-pulse 4s ease-in-out infinite')
+    for k in range(1, 4):
+        s.anim(f'il-ptw-d{k}', f'animation-delay:-{k}s')
+    s.css.append('@keyframes il-ptw-pulse{0%,100%{opacity:.55}50%{opacity:1}}')
+    return s.render()
+
+
+def semai():
+    """A person, a survivorship dashboard with activity and wellbeing readouts,
+    and a small network of nodes standing for AI-assisted personalisation."""
+    s = Svg('sem', glow=(760, 300, VIOLET))
+    # The person, with a soft supporting halo.
+    s.add(f'<circle cx="250" cy="420" r="190" fill="{TEAL}" fill-opacity="0.08"/>')
+    s.add(f'<circle cx="250" cy="420" r="190" fill="none" stroke="{TEAL_L}" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="4 10"/>')
+    s.add(person(250, 640, 400, MIST, 0.9))
+    # AI personalisation: linked nodes between the person and the dashboard.
+    nodes = [(430, 300), (480, 420), (430, 530), (540, 340), (545, 500), (600, 420)]
+    for i, j in [(0, 1), (1, 2), (0, 3), (1, 3), (1, 4), (2, 4), (3, 5), (4, 5)]:
+        (x1, y1), (x2, y2) = nodes[i], nodes[j]
+        s.add(f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{VIOLET_L}" stroke-opacity="0.45" stroke-width="2.5"/>')
+    for k, (nx, ny) in enumerate(nodes):
+        s.add(f'<circle class="il-sem-node il-sem-d{k % 3}" cx="{nx}" cy="{ny}" r="9" fill="{VIOLET_L if k % 2 else TEAL_L}"/>')
+    s.add(f'<path class="il-sem-spark" d="M600 300l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="{AMBER}"/>')
+    # The dashboard.
+    s.add(f'<rect x="650" y="150" width="470" height="520" rx="28" fill="{NAVY}" fill-opacity="0.8" stroke="{MIST}" stroke-opacity="0.6" stroke-width="4"/>')
+    s.add(f'<rect x="690" y="186" width="170" height="14" rx="7" fill="{MIST}" fill-opacity="0.55"/>')
+    s.add(f'<rect x="1030" y="182" width="54" height="22" rx="11" fill="{TEAL}" fill-opacity="0.35"/><circle cx="1072" cy="193" r="8" fill="{TEAL_L}"/>')
+    # Activity ring.
+    s.add(f'<circle cx="770" cy="300" r="56" fill="none" stroke="{MIST}" stroke-opacity="0.12" stroke-width="14"/>')
+    s.add(f'<circle class="il-sem-ring" cx="770" cy="300" r="56" fill="none" stroke="{TEAL}" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 770 300)"/>')
+    # Weekly activity bars.
+    for k, hgt in enumerate([48, 70, 56, 84, 64, 92, 76]):
+        s.add(f'<rect x="{880 + k * 30}" y="{f(350 - hgt)}" width="18" height="{hgt}" rx="6" fill="{VIOLET_L if k % 3 == 1 else TEAL_L}" fill-opacity="0.8"/>')
+    # Functional health trend.
+    s.add(f'<path d="M690 520H1080M690 440V520" stroke="{MIST}" stroke-opacity="0.3" stroke-width="2"/>')
+    s.add(f'<path class="il-sem-trend" d="M700 505L760 492L820 498L880 474L940 468L1000 448L1070 430" fill="none" stroke="{AMBER}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>')
+    # Symptom and wellbeing check-ins.
+    for k in range(3):
+        yy = 566 + k * 30
+        s.add(f'<circle cx="702" cy="{yy}" r="8" fill="none" stroke="{TEAL_L}" stroke-width="3"/><rect x="722" y="{yy - 5}" width="{[220, 180, 250][k]}" height="10" rx="5" fill="{MIST}" fill-opacity="0.3"/>')
+    s.anim('il-sem-ring', 'animation:il-sem-fill 8s ease-in-out infinite')
+    s.css.append('@keyframes il-sem-fill{0%{stroke-dasharray:12 100}60%,100%{stroke-dasharray:68 100}}')
+    s.anim('il-sem-trend', 'animation:il-sem-draw 6s ease-in-out infinite')
+    s.css.append('@keyframes il-sem-draw{0%,12%{stroke-dashoffset:1}50%,100%{stroke-dashoffset:0}}')
+    s.anim('il-sem-node', 'animation:il-sem-pulse 4s ease-in-out infinite')
+    s.anim('il-sem-d1', 'animation-delay:-1.3s')
+    s.anim('il-sem-d2', 'animation-delay:-2.6s')
+    s.css.append('@keyframes il-sem-pulse{0%,100%{opacity:.5}50%{opacity:1}}')
+    s.anim('il-sem-spark', 'transform-origin:600px 330px;animation:il-sem-twinkle 5s ease-in-out infinite')
+    s.css.append('@keyframes il-sem-twinkle{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.1);opacity:1}}')
+    return s.render()
+
+
 ILLUSTRATIONS = {
     'musculoskeletal': musculoskeletal,
     'bone': bone,
@@ -601,6 +720,8 @@ ILLUSTRATIONS = {
     'quiz': quiz,
     'fibres': fibres,
     'journal': journal,
+    'physiotwin': physiotwin,
+    'semai': semai,
 }
 
 if __name__ == '__main__':

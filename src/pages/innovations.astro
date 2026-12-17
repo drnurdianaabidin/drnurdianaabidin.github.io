@@ -17,7 +17,7 @@ const available = (status?: string) => /available/i.test(status ?? '');
 
 <Base
   title="Research innovations"
-  description={`Biomedical and digital innovations developed by ${settings.name}: a resveratrol microneedle patch, PhysioVerse 3D, PRIME-Active and a clinical exercise science quiz app, with their current stage of development.`}
+  description={`Biomedical and digital innovations developed by ${settings.name}: a resveratrol microneedle patch, PhysioVerse 3D, PhysioTwin Edu, PRIME-Active, SEMAi and a clinical exercise science quiz app, with their current stage of development.`}
 >
   <Masthead slot="header" current="innovations" />
 
@@ -59,7 +59,7 @@ const available = (status?: string) => /available/i.test(status ?? '');
             </figure>
             <div class="inno__body reveal" style="--delay:120ms">
               <p class="label">
-                {sections[item.collection].title}
+                {info.label || sections[item.collection].title}
               </p>
               <h2 class="inno__title">
                 <T text={data.title} />
@@ -113,8 +113,8 @@ const available = (status?: string) => /available/i.test(status ?? '');
   </ol>
 
   <p class="wrap inno__more reveal">
-    Copyright works, including a visual protocol for fabricating the resveratrol microneedle patches, the <em>Cellular Lifespan</em> films and
-    <em>DADU DODECA-FIT</em>, are listed under{' '}<a href="/industry/2026-copyright-works/">intellectual property</a>.
+    Copyright works, including a visual protocol for fabricating the resveratrol microneedle patches, the <em>Cellular Lifespan</em> films
+    and{' '}<em>DADU DODECA-FIT</em>, are listed under{' '}<a href="/industry/2026-copyright-works/">intellectual property</a>.
   </p>
 </Base>
 
